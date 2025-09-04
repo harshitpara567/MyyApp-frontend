@@ -35,14 +35,20 @@ export const AuthProvider = ({ children }) => {
       const response = await api.post('/auth/login', { email, password });
       const { data } = response.data;
 
+      // Ensure metrics object exists on user
+      const dataWithMetrics = {
+        ...data,
+        metrics: data.metrics || null,
+      };
+
       // Store token and user data
-      await AsyncStorage.setItem('userToken', data.token);
-      await AsyncStorage.setItem('userData', JSON.stringify(data));
+      await AsyncStorage.setItem('userToken', dataWithMetrics.token);
+      await AsyncStorage.setItem('userData', JSON.stringify(dataWithMetrics));
 
       setIsAuthenticated(true);
-      setUser(data);
+      setUser(dataWithMetrics);
 
-      return { success: true, data };
+      return { success: true, data: dataWithMetrics };
     } catch (error) {
       console.error('Login error:', error);
       return { 
@@ -57,14 +63,19 @@ export const AuthProvider = ({ children }) => {
       const response = await api.post('/auth/register', { name, email, password });
       const { data } = response.data;
 
+      const dataWithMetrics = {
+        ...data,
+        metrics: data.metrics || null,
+      };
+
       // Store token and user data
-      await AsyncStorage.setItem('userToken', data.token);
-      await AsyncStorage.setItem('userData', JSON.stringify(data));
+      await AsyncStorage.setItem('userToken', dataWithMetrics.token);
+      await AsyncStorage.setItem('userData', JSON.stringify(dataWithMetrics));
 
       setIsAuthenticated(true);
-      setUser(data);
+      setUser(dataWithMetrics);
 
-      return { success: true, data };
+      return { success: true, data: dataWithMetrics };
     } catch (error) {
       console.error('Registration error:', error);
       return { 
@@ -90,6 +101,17 @@ export const AuthProvider = ({ children }) => {
     AsyncStorage.setItem('userData', JSON.stringify(userData));
   };
 
+  const updateMetrics = (metrics) => {
+    const updated = {
+      ...user,
+      metrics: {
+        ...user?.metrics,
+        ...metrics,
+      },
+    };
+    updateUser(updated);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -100,6 +122,7 @@ export const AuthProvider = ({ children }) => {
         register,
         logout,
         updateUser,
+        updateMetrics,
       }}
     >
       {children}

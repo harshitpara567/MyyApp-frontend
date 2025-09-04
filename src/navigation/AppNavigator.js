@@ -4,6 +4,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/AuthContext';
+import MainTabs from '../components/TabNavigation/bottomBar';
 
 // Import screens
 import LoginScreen from '../screens/LoginScreen';
@@ -13,6 +14,9 @@ import DashboardScreen from '../screens/DashboardScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import LoadingScreen from '../screens/LoadingScreen';
+import OnboardingBMIScreen from '../screens/OnboardingBMIScreen';
+import ShopScreen from '../screens/ShopScreen';
+import ScheduleScreen from '../screens/ScheduleScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -87,6 +91,33 @@ const AuthStack = () => {
 //   );
 // };
 
+// Main Stack Navigator for authenticated users
+const MainStack = () => {
+  const { user } = useAuth();
+  const needsOnboarding = !user?.metrics;
+
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {needsOnboarding ? (
+        <Stack.Screen name="OnboardingBMI" component={OnboardingBMIScreen} />
+      ) : (
+        <Stack.Screen name="MainTabs" component={MainTabs} />
+      )}
+      <Stack.Screen 
+        name="Profile" 
+        component={ProfileScreen} 
+        options={{
+          presentation: 'modal',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen name="Shop" component={ShopScreen} />
+      <Stack.Screen name="Schedule" component={ScheduleScreen} />
+      <Stack.Screen name="Settings" component={SettingsScreen} />
+    </Stack.Navigator>
+  );
+};
+
 // Main App Navigator
 const AppNavigator = () => {
   const { isAuthenticated, loading } = useAuth();
@@ -97,7 +128,7 @@ const AppNavigator = () => {
 
   return (
     <NavigationContainer>
-      {isAuthenticated ? <MainTabs /> : <AuthStack />}
+      {isAuthenticated ? <MainStack /> : <AuthStack />}
     </NavigationContainer>
   );
 };

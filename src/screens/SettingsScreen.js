@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/AuthContext';
 import Header from '../components/TabNavigation/Header';
 
-const SettingsScreen = () => {
+const SettingsScreen = ({ navigation }) => {
   const { logout } = useAuth();
   const [notifications, setNotifications] = React.useState(true);
   const [darkMode, setDarkMode] = React.useState(false);
@@ -91,12 +91,32 @@ const SettingsScreen = () => {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Navigate</Text>
+          <View style={styles.sectionCard}>
+            <SettingItem
+              icon="calendar-outline"
+              title="Schedule"
+              subtitle="View and manage your tasks"
+              onPress={() => navigation.navigate('Schedule')}
+            />
+            <View style={styles.settingDivider} />
+            <SettingItem
+              icon="bag-outline"
+              title="Shop"
+              subtitle="Browse fitness accessories"
+              onPress={() => navigation.navigate('Shop')}
+            />
+          </View>
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account</Text>
           <View style={styles.sectionCard}>
             <SettingItem
               icon="person-outline"
               title="Edit Profile"
               subtitle="Update your personal information"
+              onPress={() => navigation.navigate('Profile')}
             />
             <View style={styles.settingDivider} />
             <SettingItem

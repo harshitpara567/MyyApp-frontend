@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,97 +6,152 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  TextInput,
+  StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../utils/AuthContext';
-import Header from '../components/TabNavigation/Header';
 
 const { width } = Dimensions.get('window');
 
 const DashboardScreen = () => {
   const { user } = useAuth();
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const statsData = [
-    { label: 'Profile Views', value: '142', icon: 'eye-outline', color: '#007AFF' },
-    { label: 'Tasks', value: '8', icon: 'checkmark-circle-outline', color: '#34C759' },
-    { label: 'Messages', value: '23', icon: 'mail-outline', color: '#FF9500' },
-    { label: 'Notifications', value: '5', icon: 'notifications-outline', color: '#FF3B30' },
+  const dietCategories = [
+    {
+      id: 1,
+      title: 'Dairy Diet',
+      icon: 'nutrition-outline',
+      bgColor: '#EBF8FF'
+    },
+    {
+      id: 2,
+      title: 'Dairy-Free Diet',
+      icon: 'leaf-outline',
+      bgColor: '#F0FDF4'
+    },
+    {
+      id: 3,
+      title: 'Keto Diet',
+      icon: 'flame-outline',
+      bgColor: '#FAF5FF'
+    }
   ];
 
-  const quickActions = [
-    { label: 'New Task', icon: 'add-circle-outline', color: '#007AFF' },
-    { label: 'Messages', icon: 'chatbubbles-outline', color: '#34C759' },
-    { label: 'Calendar', icon: 'calendar-outline', color: '#FF9500' },
-    { label: 'Settings', icon: 'settings-outline', color: '#8E8E93' },
+  const bestDiscoveries = [
+    {
+      id: 1,
+      title: 'Havermout Ontbijt',
+      icon: 'restaurant-outline',
+      isPro: false
+    },
+    {
+      id: 2,
+      title: 'New diet',
+      icon: 'fitness-outline',
+      isPro: true
+    }
   ];
 
-  const StatCard = ({ item }) => (
-    <View style={styles.statCard}>
-      <View style={[styles.statIcon, { backgroundColor: item.color + '20' }]}>
-        <Ionicons name={item.icon} size={24} color={item.color} />
+  const CategoryCard = ({ item }) => (
+    <TouchableOpacity style={styles.categoryCard}>
+      <View style={[styles.categoryIconContainer, { backgroundColor: item.bgColor }]}>
+        <View style={styles.categoryIconCircle}>
+          <Ionicons name={item.icon} size={32} color="#666" />
+        </View>
       </View>
-      <Text style={styles.statValue}>{item.value}</Text>
-      <Text style={styles.statLabel}>{item.label}</Text>
-    </View>
+      <Text style={styles.categoryTitle}>{item.title}</Text>
+    </TouchableOpacity>
   );
 
-  const ActionButton = ({ item }) => (
-    <TouchableOpacity style={styles.actionButton}>
-      <View style={[styles.actionIcon, { backgroundColor: item.color + '20' }]}>
-        <Ionicons name={item.icon} size={24} color={item.color} />
+  const DiscoveryCard = ({ item }) => (
+    <TouchableOpacity style={styles.discoveryCard}>
+      <View style={styles.discoveryImageContainer}>
+        <View style={styles.discoveryPlaceholder}>
+          <Ionicons name={item.icon} size={40} color="#999" />
+        </View>
+        {item.isPro && (
+          <View style={styles.proTag}>
+            <Text style={styles.proText}>Pro</Text>
+          </View>
+        )}
       </View>
-      <Text style={styles.actionLabel}>{item.label}</Text>
+      <Text style={styles.discoveryTitle}>{item.title}</Text>
     </TouchableOpacity>
   );
 
   return (
     <View style={styles.container}>
-      <Header title="Dashboard" />
+      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       
-      <ScrollView style={styles.content}>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Overview</Text>
-          <View style={styles.statsGrid}>
-            {statsData.map((item, index) => (
-              <StatCard key={index} item={item} />
-            ))}
-          </View>
+      {/* Main Content */}
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Title and Heart */}
+        <View style={styles.titleSection}>
+          <Text style={styles.mainTitle}>Diet</Text>
+          <TouchableOpacity style={styles.heartButton}>
+            <Ionicons name="heart" size={24} color="#FF6B35" />
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <View style={styles.actionsGrid}>
-            {quickActions.map((item, index) => (
-              <ActionButton key={index} item={item} />
-            ))}
-          </View>
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <Ionicons name="search-outline" size={20} color="#999" style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholderTextColor="#999"
+          />
         </View>
 
+        {/* Diet Categories */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
-          <View style={styles.activityCard}>
-            <View style={styles.activityItem}>
-              <View style={styles.activityDot} />
-              <View style={styles.activityContent}>
-                <Text style={styles.activityTitle}>Profile Updated</Text>
-                <Text style={styles.activityTime}>2 hours ago</Text>
-              </View>
-            </View>
-            <View style={styles.activityItem}>
-              <View style={styles.activityDot} />
-              <View style={styles.activityContent}>
-                <Text style={styles.activityTitle}>New Message Received</Text>
-                <Text style={styles.activityTime}>4 hours ago</Text>
-              </View>
-            </View>
-            <View style={styles.activityItem}>
-              <View style={styles.activityDot} />
-              <View style={styles.activityContent}>
-                <Text style={styles.activityTitle}>Task Completed</Text>
-                <Text style={styles.activityTime}>1 day ago</Text>
-              </View>
-            </View>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Diet Categories</Text>
+            <Ionicons name="chevron-forward" size={20} color="#FF6B35" />
           </View>
+          
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesScroll}>
+            {dietCategories.map((category) => (
+              <CategoryCard key={category.id} item={category} />
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Best Diet Discoveries */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Best Diet Discoveries</Text>
+            <Ionicons name="chevron-forward" size={20} color="#FF6B35" />
+          </View>
+          
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.discoveriesScroll}>
+            {bestDiscoveries.map((discovery) => (
+              <DiscoveryCard key={discovery.id} item={discovery} />
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Dietary Options */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Dietary Options</Text>
+            <Ionicons name="chevron-forward" size={20} color="#FF6B35" />
+          </View>
+          
+          <TouchableOpacity style={styles.dietaryOptionCard}>
+            <View style={styles.dietaryImageContainer}>
+              <View style={styles.dietaryPlaceholder}>
+                <Ionicons name="restaurant" size={50} color="#999" />
+              </View>
+              <TouchableOpacity style={styles.heartButtonOverlay}>
+                <Ionicons name="heart-outline" size={20} color="#666" />
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
@@ -106,133 +161,158 @@ const DashboardScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#F8F9FA',
   },
   content: {
     flex: 1,
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
   },
-  section: {
-    marginBottom: 30,
-  },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 15,
-  },
-  statsGrid: {
+  titleSection: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
-  },
-  statCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
     alignItems: 'center',
-    width: (width - 55) / 2,
-    marginBottom: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+    marginBottom: 24,
   },
-  statIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  statValue: {
-    fontSize: 24,
+  mainTitle: {
+    fontSize: 32,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 5,
   },
-  statLabel: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
+  heartButton: {
+    padding: 8,
+    borderRadius: 20,
   },
-  actionsGrid: {
+  searchContainer: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  actionButton: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
     alignItems: 'center',
-    width: (width - 55) / 2,
-    marginBottom: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+    backgroundColor: '#F1F3F4',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    marginBottom: 32,
+    height: 48,
   },
-  actionIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+  searchIcon: {
+    marginRight: 12,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    color: '#333',
+  },
+  section: {
+    marginBottom: 32,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#333',
+  },
+  categoriesScroll: {
+    paddingLeft: 0,
+  },
+  categoryCard: {
+    marginRight: 16,
+    alignItems: 'center',
+  },
+  categoryIconContainer: {
+    width: 120,
+    height: 120,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
-  actionLabel: {
-    fontSize: 16,
+  categoryIconCircle: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  categoryTitle: {
+    fontSize: 14,
+    fontWeight: '500',
     color: '#333',
     textAlign: 'center',
-    fontWeight: '500',
+    maxWidth: 120,
   },
-  activityCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+  discoveriesScroll: {
+    paddingLeft: 0,
   },
-  activityItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
+  discoveryCard: {
+    marginRight: 16,
   },
-  activityDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#007AFF',
-    marginRight: 15,
+  discoveryImageContainer: {
+    width: 180,
+    height: 120,
+    borderRadius: 16,
+    overflow: 'hidden',
+    position: 'relative',
+    marginBottom: 12,
   },
-  activityContent: {
+  discoveryPlaceholder: {
     flex: 1,
+    backgroundColor: '#F1F3F4',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  activityTitle: {
-    fontSize: 16,
-    color: '#333',
+  proTag: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: '#FF6B35',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  proText: {
+    fontSize: 12,
     fontWeight: '500',
+    color: '#fff',
   },
-  activityTime: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 2,
+  discoveryTitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#333',
+    maxWidth: 180,
+  },
+  dietaryOptionCard: {
+    width: '100%',
+    height: 180,
+    borderRadius: 16,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  dietaryImageContainer: {
+    flex: 1,
+    position: 'relative',
+  },
+  dietaryPlaceholder: {
+    flex: 1,
+    backgroundColor: '#F1F3F4',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  heartButtonOverlay: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    padding: 8,
+    borderRadius: 20,
   },
 });
 
